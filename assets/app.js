@@ -46,8 +46,14 @@ els.resetThread.addEventListener("click", resetThread);
 
 function li(role, text) {
     const li = document.createElement("li");
-    li.className = `msg ${role}`;
-    li.innerHTML = `<div class="bubble">${text}</div>`;
+    // 💡 Utilisation Tailwind au lieu du CSS custom
+    if (role === "user") {
+        li.className = "flex justify-end";
+        li.innerHTML = `<div class="max-w-[75%] rounded-xl border border-slate-800 bg-slate-800 px-3 py-2 text-slate-100 leading-tight whitespace-pre-wrap">${text}</div>`;
+    } else {
+        li.className = "flex justify-start";
+        li.innerHTML = `<div class="max-w-[75%] rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-slate-100 leading-tight whitespace-pre-wrap">${text}</div>`;
+    }
     return li;
 }
 
