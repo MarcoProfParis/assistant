@@ -2,28 +2,40 @@
 <html lang="fr" class="h-full">
   <head>
     <meta charset="utf-8" />
-    <title>Math Assistant • OpenAI</title>
+    <title>Assistant • Math BTS</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="Minimal chat UI for an OpenAI Assistant via secure proxy" />
+    <meta name="description" content="Chat minimal pour OpenAI Assistants via proxy Cloudflare" />
 
-    <!-- Tailwind CSS via CDN -->
+    <!-- Tailwind (CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
+        darkMode: 'class',
         theme: {
           extend: {
             fontFamily: { sans: ['Inter','system-ui','Arial','sans-serif'] },
+            colors: {
+              brand: { 500: '#22d3ee', 600: '#06b6d4', 700: '#0891b2' }
+            },
+            boxShadow: {
+              glow: '0 0 0 1px rgba(148,163,184,.15), 0 8px 30px rgba(2,6,23,.45)'
+            },
+            backdropBlur: { xs: '2px' },
+            keyframes: {
+              floaty: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(6px)' } }
+            },
+            animation: { floaty: 'floaty 8s ease-in-out infinite' }
           }
         }
       }
     </script>
 
-    <!-- Google Fonts (Inter) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+    <!-- Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
 
-    <!-- 🔢 MathJax configuration (LaTeX inline + display) -->
+    <!-- MathJax (LaTeX) -->
     <script>
       window.MathJax = {
         tex: {
@@ -31,80 +43,120 @@
           displayMath: [['\\[', '\\]'], ['$$', '$$']],
           processEscapes: true
         },
-        options: {
-          skipHtmlTags: ['script','noscript','style','textarea','pre','code']
-        }
+        options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
       };
     </script>
-    <!-- MathJax v3 (TeX -> CHTML) -->
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   </head>
 
-  <body class="h-full bg-slate-950 text-slate-100 font-sans">
-    <!-- Topbar -->
-    <header class="sticky top-0 z-20 flex items-center justify-between border-b border-slate-800 bg-slate-900/80 backdrop-blur p-4">
-      <div class="flex items-center gap-2 font-semibold">
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="fill-sky-400">
-          <circle cx="12" cy="12" r="10" />
-        </svg>
-        <span>Assistant Math BTS MDC</span>
+  <body class="h-full font-sans antialiased">
+    <!-- Background gradient + subtle shapes -->
+    <div class="fixed inset-0 -z-10">
+      <div class="absolute inset-0 bg-slate-950 dark:bg-slate-950"></div>
+      <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-brand-600/20 blur-3xl animate-floaty"></div>
+      <div class="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl animate-floaty" style="animation-delay: -4s"></div>
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(1000px_600px_at_50%_-10%,rgba(34,211,238,.12),transparent)]"></div>
+    </div>
+
+    <!-- Header glassy -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-900/60 dark:bg-slate-900/60 backdrop-blur supports-[backdrop-filter]:backdrop-blur p-3">
+      <div class="mx-auto max-w-6xl flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <div class="h-7 w-7 rounded-full bg-gradient-to-br from-brand-600 to-cyan-400 grid place-items-center shadow-glow">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 text-slate-950"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="text-slate-100 font-semibold">Assistant Math BTS MDC</span>
+            <span id="status" class="text-xs text-slate-400">ready</span>
+          </div>
+        </div>
+
+        <!-- Theme toggle -->
+        <button id="themeToggle"
+                class="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-200 px-3 py-2 text-sm transition"
+                title="Basculer clair/sombre">
+          Thème
+        </button>
       </div>
-      <div id="status" class="text-sm text-slate-400">ready</div>
     </header>
 
-    <!-- Main -->
-    <main class="max-w-6xl mx-auto px-4 py-5 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-4">
-      <!-- Sidebar / Settings -->
-      <aside class="rounded-2xl border border-slate-800 bg-slate-900 p-4 h-fit">
-        <h2 class="text-base font-semibold">Settings</h2>
+    <!-- App container -->
+    <main class="mx-auto max-w-6xl p-4 md:p-6">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-[320px_minmax(0,1fr)]">
+        <!-- Sidebar card -->
+        <aside class="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xs shadow-glow p-4">
+          <h2 class="text-sm font-semibold text-slate-200">Paramètres</h2>
 
-        <label class="mt-4 flex flex-col gap-2">
-          <span class="text-sm text-slate-300">Assistant</span>
-          <select id="assistantSelect"
-                  class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="asst_scqWuwHwFgAoru7aPqsDTl5Z">IA en éducation | Cadre d'usage</option>
-            <option value="asst_awT0xw34bItUX6QEwnWb4CWe">Assistant Math BTS</option>
-          </select>
-          <small class="text-slate-400">Choisis ton assistant</small>
-        </label>
+          <label class="mt-4 block">
+            <span class="mb-2 block text-xs uppercase tracking-wide text-slate-300">Assistant</span>
+            <select id="assistantSelect"
+                    class="w-full rounded-xl border border-white/10 bg-slate-900/60 text-slate-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <option value="asst_scqWuwHwFgAoru7aPqsDTl5Z">IA en éducation | Cadre d'usage</option>
+              <option value="asst_awT0xw34bItUX6QEwnWb4CWe">Assistant Math BTS</option>
+            </select>
+            <small class="mt-1 block text-slate-400">Choisis ton assistant</small>
+          </label>
 
-        <button id="resetThread"
-                class="mt-4 w-full rounded-xl border border-slate-700 bg-transparent px-3 py-2 text-slate-100 hover:bg-slate-800 transition">
-          Recommencer une nouvelle conversation
-        </button>
-      </aside>
-
-      <!-- Chat -->
-      <section class="flex flex-col gap-3 h-[75vh]">
-        <ul id="messages"
-            class="flex-1 overflow-auto rounded-2xl border border-slate-800 bg-slate-900 p-3 space-y-1"
-            aria-live="polite"></ul>
-
-        <form id="form" class="flex gap-2">
-          <textarea id="input" rows="2" placeholder="dire Bonjour au départ et ensuite suivre le flow"
-                    class="flex-1 resize-y min-h-[42px] max-h-[180px] rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
-          <button id="send" type="submit"
-                  class="rounded-xl bg-sky-500 px-4 py-2 font-semibold text-white hover:bg-sky-600 active:bg-sky-700 transition">
-            Envoyer
+          <button id="resetThread"
+                  class="mt-4 w-full rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-100 px-3 py-2 transition">
+            Recommencer une nouvelle conversation
           </button>
-        </form>
 
-        <p class="text-sm text-slate-400">
-          Astuce: appuie sur <kbd class="px-1 py-0.5 rounded bg-slate-800 border border-slate-700">Entrée</kbd> pour envoyer,
-          <span class="whitespace-nowrap"><kbd class="px-1 py-0.5 rounded bg-slate-800 border border-slate-700">Maj</kbd>+Entrée</span> pour une nouvelle ligne.
-        </p>
-      </section>
+          <div class="mt-6 grid gap-2 text-sm text-slate-300">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+              💡 <span class="font-medium">Astuce</span> : <kbd class="px-1 rounded bg-white/10 border border-white/10">Entrée</kbd> envoie, <kbd class="px-1 rounded bg-white/10 border border-white/10">Maj</kbd>+Entrée = nouvelle ligne.
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+              🔒 Clé API sécurisée via Cloudflare Worker.
+            </div>
+          </div>
+        </aside>
+
+        <!-- Chat card -->
+        <section class="relative rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900/70 to-slate-950/70 backdrop-blur shadow-glow overflow-hidden">
+          <!-- Messages -->
+          <ul id="messages"
+              class="h-[62vh] md:h-[68vh] overflow-y-auto px-3 py-4 space-y-1"
+              aria-live="polite"></ul>
+
+          <!-- Composer sticky -->
+          <form id="form" class="sticky bottom-0 w-full border-t border-white/10 bg-slate-950/70 backdrop-blur px-3 py-3">
+            <div class="flex gap-2">
+              <textarea id="input" rows="2" placeholder="Écrivez ici…"
+                        class="flex-1 resize-y min-h-[44px] max-h-[180px] rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2 text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+              <button id="send" type="submit"
+                      class="shrink-0 rounded-xl bg-brand-600 hover:bg-brand-700 text-slate-950 font-semibold px-4 py-2 transition">
+                Envoyer
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
     </main>
 
     <!-- Footer -->
-    <footer class="max-w-6xl mx-auto px-4 pb-6">
-      <small class="text-slate-400">Entraîner vous sur le programme de mathématiques du BTS Métiers de la chimie</small>
+    <footer class="mx-auto max-w-6xl px-4 pb-8">
+      <small class="text-slate-400">Entraînez‑vous sur le programme de mathématiques du BTS Métiers de la chimie</small>
     </footer>
 
-    <!-- DOMPurify (si besoin pour des contenus HTML dynamiques) -->
+    <!-- DOMPurify (optionnel si tu insères du HTML utilisateur) -->
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 
     <!-- App logic -->
     <script type="module" src="./assets/app.js"></script>
+
+    <!-- Tiny script: theme toggle + remember choice -->
+    <script>
+      (function initTheme() {
+        const key = 'ui_theme';
+        const root = document.documentElement;
+        const current = localStorage.getItem(key) || 'dark';
+        if (current === 'dark') root.classList.add('dark');
+        document.getElementById('themeToggle').addEventListener('click', () => {
+          root.classList.toggle('dark');
+          localStorage.setItem(key, root.classList.contains('dark') ? 'dark' : 'light');
+        });
+      })();
+    </script>
   </body>
 </html>
