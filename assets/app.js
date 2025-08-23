@@ -58,10 +58,30 @@ function li(role, text) {
 }
 
 function setBusy(on) {
-    els.send.disabled = on;
-    els.input.disabled = on;
-    els.status.textContent = on ? "working…" : "ready";
+  els.send.disabled = on;
+  els.input.disabled = on;
+  els.status.textContent = on ? "working…" : "ready";
+
+  if (on) {
+    // Créer l'élément loader
+    const loader = document.createElement("li");
+    loader.id = "loader";
+    loader.className = "flex justify-start";
+    loader.innerHTML = `
+      <div class="flex items-center gap-1 max-w-[75%] rounded-xl border border-slate-800 bg-slate-900 px-3 py-2">
+        <span class="w-2 h-2 bg-sky-400 rounded-full animate-bounce [animation-delay:0s]"></span>
+        <span class="w-2 h-2 bg-sky-400 rounded-full animate-bounce [animation-delay:0.2s]"></span>
+        <span class="w-2 h-2 bg-sky-400 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+      </div>
+    `;
+    els.list.appendChild(loader);
+    els.list.scrollTop = els.list.scrollHeight;
+  } else {
+    const loader = document.getElementById("loader");
+    if (loader) loader.remove();
+  }
 }
+
 
 async function callProxy({ message, assistant_id, thread_id }) {
     const res = await fetch(PROXY_URL, {
