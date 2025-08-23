@@ -27,7 +27,8 @@
   line-height: 1.2;  /* compact mais lisible */
   white-space: pre-wrap;
 }
-
+.messages a { text-decoration: underline; }
+.messages a:visited { color: var(--muted); }
 .msg.user{justify-content:flex-end}
 .msg.user .bubble{background:#16324b}
 .msg.assistant .bubble{background:#101722}
