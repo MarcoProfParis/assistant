@@ -187,7 +187,37 @@
       li.appendChild(bubble); return li;
     }
 
-    function setBusy(on){ els.send.disabled=on; els.input.disabled=on; els.status.textContent=on?"working…":"ready" }
+function setBusy(on) {
+  // état des contrôles + statut
+  els.send.disabled = on;
+  els.input.disabled = on;
+  els.status.textContent = on ? "working…" : "ready";
+
+  const existing = document.getElementById("loader");
+
+  if (on) {
+    // éviter les doublons si déjà affiché
+    if (existing) return;
+
+    const li = document.createElement("li");
+    li.id = "loader";
+    li.className = "flex justify-start";
+    li.innerHTML = `
+      <div class="px-3 py-2 rounded-xl max-w-[75%] bg-slate-800 text-slate-100">
+        <div class="flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-brand-500 animate-bounce [animation-delay:0s]"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-500 animate-bounce [animation-delay:0.2s]"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-500 animate-bounce [animation-delay:0.4s]"></span>
+        </div>
+      </div>
+    `;
+    els.list.appendChild(li);
+    els.list.scrollTop = els.list.scrollHeight;
+  } else {
+    if (existing) existing.remove();
+  }
+}
+
 
     async function callProxy({message,assistant_id,thread_id}){
       const res=await fetch(PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,assistant_id,thread_id})});
